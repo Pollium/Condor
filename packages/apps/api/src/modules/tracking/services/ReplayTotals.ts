@@ -18,7 +18,7 @@ export default class ReplayTotalsService{
             UPDATE ${sessions} AS session
             SET "hasReplay" = true, "replayBytes" = totals.bytes, "updatedAt" = now()
             FROM (
-                SELECT SUM(size)::int AS bytes FROM ${chunks} WHERE "sessionId" = $1 AND "projectId" = $2
+                SELECT SUM(size)::bigint AS bytes FROM ${chunks} WHERE "sessionId" = $1 AND "projectId" = $2
             ) AS totals
             WHERE session.id = $1 AND session."projectId" = $2 AND totals.bytes IS NOT NULL
         `, [sessionId, projectId]);

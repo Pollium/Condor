@@ -10,6 +10,19 @@ import { describe, expect, it } from 'vitest';
 describe('IngestReplayQueue', () => {
     useApp();
 
+    it('totals a session past two gigabytes of replay', async () => {
+        const project = await trackingSeed.project();
+        const batch = trackingSeed.batch(project, [trackingSeed.pageview('/', secondsAgo(30))]);
+        await new IngestBatchQueue().process(batch);
+        const queue = new IngestReplayQueue();
+
+        await queue.process(trackingSeed.replay(project, batch.sessionId, 0, { size: 2_000_000_000 }));
+        await queue.process(trackingSeed.replay(project, batch.sessionId, 1, { size: 1_000_000_000 }));
+
+        expect(await Session.findOneByOrFail({ id: batch.sessionId })).toMatchObject({ hasReplay: true, replayBytes: 3_000_000_000 });
+        expect(await ReplayChunk.countBy({ sessionId: batch.sessionId })).toBe(2);
+    });
+
     it('indexes chunks of a known session once each and totals their bytes', async () => {
         const project = await trackingSeed.project();
         const batch = trackingSeed.batch(project, [trackingSeed.pageview('/', secondsAgo(30))]);
