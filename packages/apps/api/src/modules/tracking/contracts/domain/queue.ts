@@ -6,6 +6,11 @@ export const ingestQueues = {
     replay: 'condor-ingest-replay'
 } as const;
 
+export const ingestJobOptions = {
+    removeOnComplete: true,
+    removeOnFail: { age: 7 * 24 * 60 * 60 }
+} as const;
+
 export interface Attribution{
     channel: Channel;
     source: string | null;

@@ -4,7 +4,7 @@ import { RawResponse } from '@pollium/readable/http/responses';
 import { objectStorage } from '@pollium/readable/storage/ObjectStorage';
 import { IngestProject } from '@/modules/projects/contracts/domain/project';
 import { RemoteConfig } from '@condor/contracts/ingest/config';
-import { EnrichedContext, IngestBatchJob, IngestEvent, IngestReplayJob, ingestQueues, replayStorageKey } from '@/modules/tracking/contracts/domain/queue';
+import { EnrichedContext, IngestBatchJob, IngestEvent, IngestReplayJob, ingestJobOptions, ingestQueues, replayStorageKey } from '@/modules/tracking/contracts/domain/queue';
 import { IngestReceipt, WireBatch, WireContext, WireEvent, WireReplayChunk } from '@condor/contracts/ingest/wire';
 import { config } from '@/shared/config';
 import { IngestError, ScriptError } from '../contracts/domain/errors';
@@ -92,8 +92,8 @@ const eventOf = (event: WireEvent, skew: number, project: IngestProject, pageHos
 };
 
 export default class CollectService{
-    #batches = new QueueProducer<IngestBatchJob>(ingestQueues.batch);
-    #replays = new QueueProducer<IngestReplayJob>(ingestQueues.replay);
+    #batches = new QueueProducer<IngestBatchJob>(ingestQueues.batch, ingestJobOptions);
+    #replays = new QueueProducer<IngestReplayJob>(ingestQueues.replay, ingestJobOptions);
     #geo = new GeoService(config.geoipDatabase, config.trustGeoHeaders);
 
     async remoteConfig(key: string | undefined): Promise<RemoteConfig>{

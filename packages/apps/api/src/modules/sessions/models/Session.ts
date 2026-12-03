@@ -143,6 +143,10 @@ export default class Session extends BaseModel{
     @Column({ type: 'boolean', default: false })
     hasReplay!: boolean;
 
-    @Column({ type: 'integer', default: 0 })
+    @Column({
+        type: 'bigint',
+        default: 0,
+        transformer: { to: (bytes: number) => bytes, from: (bytes: string) => Number(bytes) }
+    })
     replayBytes!: number;
 }
